@@ -238,7 +238,8 @@ export default async function BrowsePage({
           </p>
         </div>
       </section>
-      <div className="max-w-6xl mx-auto px-6 py-8 grid grid-cols-1 md:grid-cols-[260px_1fr] gap-7 md:items-start">
+     <div className="max-w-6xl mx-auto px-6 py-8">
+  <div className="mb-5">
         <Filters
           bounds={bounds}
           makes={makes}
