@@ -228,7 +228,7 @@ export default async function BrowsePage({
   return (
     <>
       <section className="bg-concrete border-b border-chrome px-6 py-14">
-        <div className="max-w-6xl mx-auto">
+        <div className="w-6xl mx-auto">
           <p className="font-mono text-xs uppercase tracking-widest text-green font-semibold flex items-center gap-2 before:content-[''] before:w-5 before:h-0.5 before:bg-amber">
             {totalCount} vehicles listed
           </p>
@@ -249,6 +249,8 @@ export default async function BrowsePage({
           catStatuses={catStatuses}
           totalCount={totalCount}
         />
+  </div>
+       
         <main>
           <div className="flex gap-2 mb-4 flex-wrap">
             {STATE_TABS.map((t) => (
