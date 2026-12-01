@@ -4,12 +4,12 @@
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   html,
   body {
-    @apply bg-canvas text-ink;
+    @apply bg-concrete text-ink font-body;
   }
 
   h1,
@@ -19,9 +19,10 @@
   }
 
   ::selection {
-    background: #D9480F;
-    color: #ffffff;
+    background: #F4A81D;
+    color: #1C1B18;
   }
+}
 
 @layer components {
   /* Shared button base */
@@ -29,31 +30,31 @@
   .btn-primary,
   .btn-light,
   .btn-ghost {
-    @apply inline-flex items-center justify-center rounded-pill px-5 py-2.5 font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas;
+    @apply inline-flex items-center justify-center px-5 py-2.5 font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber focus-visible:ring-offset-2 focus-visible:ring-offset-concrete;
   }
 
   .btn-primary {
-    @apply bg-accent text-white hover:bg-accent-hover;
+    @apply bg-amber text-ink hover:bg-amberDeep;
   }
 
   .btn-light {
-    @apply bg-ink text-canvas hover:bg-white;
+    @apply bg-ink text-concrete hover:bg-inkSoft;
   }
 
   .btn-ghost {
-    @apply border border-line bg-surface text-ink hover:border-inkSoft;
+    @apply border border-chrome bg-white text-ink hover:border-ink;
   }
 
   .card {
-    @apply overflow-hidden rounded-card border border-line bg-surface shadow-card transition hover:-translate-y-0.5 hover:shadow-lift;
+    @apply overflow-hidden border border-chrome bg-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg;
   }
 
   .badge {
-    @apply inline-flex items-center rounded-pill px-2.5 py-1 text-xs font-semibold;
+    @apply inline-flex items-center px-2.5 py-1 text-xs font-semibold;
   }
 
   .input {
-    @apply w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/30;
+    @apply w-full border border-chrome bg-white px-4 py-3 text-ink outline-none focus:border-amber focus:ring-2 focus:ring-amber/30;
   }
 
   .input::placeholder {
@@ -65,7 +66,7 @@
   }
 
   .spec-row {
-    @apply flex justify-between border-b border-line py-2 font-mono text-xs;
+    @apply flex justify-between border-b border-chrome py-2 font-mono text-xs;
   }
 
   .spec-row span:first-child {
