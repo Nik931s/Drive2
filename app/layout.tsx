@@ -1,14 +1,17 @@
-import { Sora, Inter, JetBrains_Mono } from 'next/font/google';
+import { Bebas_Neue, Inter, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
+import { LocationProvider } from '@/components/LocationProvider';
 
-const display = Sora({ subsets: ['latin'], variable: '--font-display', weight: ['600', '700', '800'] });
+const display = Bebas_Neue({ subsets: ['latin'], variable: '--font-display', weight: '400' });
 const body = Inter({ subsets: ['latin'], variable: '--font-body' });
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });
+const mono = IBM_Plex_Mono({ subsets: ['latin'], variable: '--font-mono', weight: ['400', '500', '600'] });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
-      <body className="bg-canvas font-body text-ink antialiased">{children}</body>
+      <body className="bg-concrete font-body text-ink antialiased">
+        <LocationProvider>{children}</LocationProvider>
+      </body>
     </html>
   );
 }
