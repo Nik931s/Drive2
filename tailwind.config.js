@@ -6,30 +6,30 @@ module.exports = {
   ],
   theme: {
     extend: {
-      colors: {
-        // new semantic tokens
-        canvas: '#F7F5F0',      // page background
-        surface: '#FFFFFF',     // cards
-        line: '#E7E3DA',        // borders
-        ink: '#0F0F12',
-        inkSoft: '#5B5A63',
-        accent: {
-          DEFAULT: '#FF4D1C',   // bold "ignition" orange-red
-          hover: '#E63E10',
-          soft: '#FFE9E2',
-        },
-        volt: '#C6F432',        // secondary pop: "ending soon", highlights
-        success: '#12875A',
-        danger: '#D92D20',
+colors: {
+  canvas: '#1A1B1E',        // page background (dark grey)
+  surface: '#25262B',       // cards, panels
+  surfaceHi: '#2E3036',     // hovered/raised surfaces
+  line: '#3A3C43',          // borders
+  ink: '#F2F1EE',           // main text (now LIGHT)
+  inkSoft: '#A3A5AD',       // secondary text
+  accent: {
+    DEFAULT: '#D9480F',     // deeper orange
+    hover: '#F05A14',       // lighter on hover, which reads better on dark
+    soft: '#3A2216',        // subtle orange tint for backgrounds
+  },
+  volt: '#C6F432',          // still works great as a pop colour on dark
+  success: '#2FBF84',
+  danger: '#F0524A',
 
-        // legacy aliases so existing classes don't break; remove once migrated
-        concrete: '#F7F5F0',
-        concreteDark: '#E7E3DA',
-        chrome: '#B8BCC0',
-        amber: '#FF4D1C',
-        amberDeep: '#E63E10',
-        green: '#12875A',
-        greenLight: '#18A06B',
+  // legacy aliases
+  concrete: '#1A1B1E',
+  concreteDark: '#25262B',
+  chrome: '#A3A5AD',
+  amber: '#D9480F',
+  amberDeep: '#F05A14',
+  green: '#2FBF84',
+  greenLight: '#3FD197',
       },
       fontFamily: {
         display: ['var(--font-display)', 'sans-serif'],
@@ -41,9 +41,9 @@ module.exports = {
         pill: '999px',
       },
       boxShadow: {
-        card: '0 1px 2px rgba(15,15,18,.04), 0 8px 24px rgba(15,15,18,.06)',
-        lift: '0 2px 4px rgba(15,15,18,.06), 0 16px 40px rgba(15,15,18,.12)',
-      },
+  card: '0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35)',
+  lift: '0 2px 4px rgba(0,0,0,.5), 0 16px 40px rgba(0,0,0,.55)',
+},
     },
   },
   plugins: [],
