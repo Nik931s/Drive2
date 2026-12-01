@@ -6,6 +6,9 @@
   html, body {
     @apply bg-canvas text-ink;
   }
+  html { color-scheme: dark; }
+  /* ...rest unchanged */
+}
 
   h1, h2, h3 {
     @apply font-display tracking-tight;
@@ -19,12 +22,12 @@
 @layer components {
   .btn { @apply inline-flex items-center justify-center rounded-pill px-5 py-2.5 font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2; }
   .btn-primary { @apply btn bg-accent text-white hover:bg-accent-hover; }
-  .btn-dark { @apply btn bg-ink text-white hover:bg-ink/90; }
-  .btn-ghost { @apply btn border border-line bg-surface hover:border-ink; }
+  .btn-light { @apply btn bg-ink text-canvas hover:bg-white; }   /* replaces .btn-dark */
+  .btn-ghost { @apply btn border border-line bg-surface hover:border-inkSoft; }
 
-  .card { @apply overflow-hidden rounded-card border border-line bg-surface shadow-card transition hover:-translate-y-0.5 hover:shadow-lift; }
+  .card { @apply overflow-hidden rounded-card border border-line bg-surface shadow-card transition hover:-translate-y-0.5 hover:border-inkSoft/40 hover:shadow-lift; }
   .badge { @apply inline-flex items-center rounded-pill px-2.5 py-1 text-xs font-semibold; }
-  .input { @apply w-full rounded-xl border border-line bg-surface px-4 py-3 outline-none focus:border-ink focus:ring-2 focus:ring-accent/30; }
+ .input { @apply w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-inkSoft outline-none focus:border-accent focus:ring-2 focus:ring-accent/30; }
   .price { @apply font-mono font-semibold tabular-nums; }
 
   .spec-row {
