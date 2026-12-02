@@ -18,7 +18,7 @@ export default function SortSelect() {
     <select
       defaultValue={searchParams.get('sort') || 'relevance'}
       onChange={(e) => change(e.target.value)}
-      className="border border-chrome px-2 py-1.5 text-sm bg-gray-100 text-white"
+      className="border border-chrome px-2 py-1.5 text-sm bg-gray-900 text-white"
     >
       <option value="relevance">Sort: Relevance</option>
       <option value="ending-soon">Ending soonest</option>
