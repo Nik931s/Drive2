@@ -13,7 +13,7 @@ const FILTER_KEYS = [
 ];
 
 const labelClass = 'block text-[11px] font-semibold uppercase tracking-wide text-inkSoft mb-2';
-const inputClass = 'w-full border border-chrome px-2 py-1.5 text-sm';
+const inputClass = 'w-full border border-chrome px-2 py-1.5 text-sm bg-gray-100 text-gray-900';
 
 // Defined outside Filters so inputs don't remount (and lose focus) on every keystroke.
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -184,7 +184,7 @@ export default function Filters({
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full mt-2 z-30 w-[min(92vw,46rem)] bg-gray100 text-black border border-chrome p-4 max-h-[calc(100vh-9rem)] overflow-y-auto shadow-lg">
+        <div className="absolute left-0 top-full mt-2 z-30 w-[min(92vw,46rem)] bg-gray-100 text-black border border-chrome p-4 max-h-[calc(100vh-9rem)] overflow-y-auto shadow-lg">
           <h3 className="font-display text-lg mb-1 flex justify-between items-center">
             Filters
             <button className="text-[11px] font-mono text-inkSoft underline" onClick={reset}>
