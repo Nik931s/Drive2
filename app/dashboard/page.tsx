@@ -11,8 +11,11 @@ const PAGE_SIZE = 24;
 const TABS = [
   { key: 'listings', label: 'Your listings' },
   { key: 'saved', label: 'Saved listings' },
-  { key: 'messages', label: 'Messages' },
+  { key: 'bidding', label: 'In progress' },
+  { key: 'purchases', label: 'Past purchases' },
 ];
+
+const LISTING_SELECT = '*, listing_photos(storage_path, sort_order)';
 
 function buildTabHref(tab: string) {
   return `/dashboard?tab=${tab}`;
@@ -49,13 +52,16 @@ export default async function DashboardPage({
   let listingsCount = 0;
   let savedListings: Listing[] = [];
   let savedCount = 0;
-  let conversations: any[] = [];
-  let conversationsCount = 0;
+  let biddingListings: Listing[] = [];
+  let biddingCount = 0;
+  let myTopBids: Record<string, number> = {};
+  let purchases: Listing[] = [];
+  let purchasesCount = 0;
 
   if (activeTab === 'listings') {
     const { data, count } = await supabase
       .from('listings')
-      .select('*, listing_photos(storage_path, sort_order)', { count: 'exact' })
+      .select(LISTING_SELECT, { count: 'exact' })
       .eq('seller_id', user.id)
       .order('created_at', { ascending: false })
       .range(from, to);
@@ -66,29 +72,62 @@ export default async function DashboardPage({
   if (activeTab === 'saved') {
     const { data, count } = await supabase
       .from('saved_listings')
-      .select('listings(*, listing_photos(storage_path, sort_order))', { count: 'exact' })
+      .select(`listings(${LISTING_SELECT})`, { count: 'exact' })
       .eq('user_id', user.id)
       .range(from, to);
     savedListings = (data || []).map((row: any) => row.listings).filter(Boolean) as Listing[];
     savedCount = count ?? 0;
   }
 
-  if (activeTab === 'messages') {
+  if (activeTab === 'bidding') {
+    // A user can place many bids on one listing, so work out their highest
+    // bid per listing first, then fetch the distinct live listings.
+    const { data: bidRows } = await supabase
+      .from('bids')
+      .select('listing_id, amount')
+      .eq('bidder_id', user.id);
+
+    for (const b of bidRows || []) {
+      const current = myTopBids[b.listing_id];
+      if (current === undefined || Number(b.amount) > current) {
+        myTopBids[b.listing_id] = Number(b.amount);
+      }
+    }
+
+    const listingIds = Object.keys(myTopBids);
+    if (listingIds.length > 0) {
+      const { data, count } = await supabase
+        .from('listings')
+        .select(LISTING_SELECT, { count: 'exact' })
+        .in('id', listingIds)
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .range(from, to);
+      biddingListings = (data || []) as Listing[];
+      biddingCount = count ?? 0;
+    }
+  }
+
+  if (activeTab === 'purchases') {
     const { data, count } = await supabase
-      .from('conversations')
-      .select('id, listing_id, buyer_id, seller_id, created_at, listings(make, model, year), messages(body, created_at, sender_id)', { count: 'exact' })
-      .or(`buyer_id.eq.${user.id},seller_id.eq.${user.id}`)
+      .from('listings')
+      .select(LISTING_SELECT, { count: 'exact' })
+      .eq('winner_id', user.id)
+      .eq('status', 'sold')
       .order('created_at', { ascending: false })
       .range(from, to);
-    conversations = data || [];
-    conversationsCount = count ?? 0;
+    purchases = (data || []) as Listing[];
+    purchasesCount = count ?? 0;
   }
 
   const activeCount =
     activeTab === 'listings' ? listingsCount :
     activeTab === 'saved' ? savedCount :
-    conversationsCount;
+    activeTab === 'bidding' ? biddingCount :
+    purchasesCount;
   const totalPages = Math.max(1, Math.ceil(activeCount / PAGE_SIZE));
+
+  const gridStyle = { gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' };
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-10 space-y-8">
@@ -102,13 +141,13 @@ export default async function DashboardPage({
         <ProfileEditForm userId={user.id} initialName={profile?.full_name || ''} />
       </section>
 
-      <div className="border-b border-chrome flex gap-1">
+      <div className="border-b border-line flex gap-1 overflow-x-auto">
         {TABS.map((t) => (
           <Link
             key={t.key}
             href={buildTabHref(t.key)}
-            className={`px-4 py-2 text-sm font-bold border-b-2 -mb-px ${
-              activeTab === t.key ? 'border-amber text-ink' : 'border-transparent text-inkSoft hover:text-ink'
+            className={`px-4 py-2 text-sm font-bold border-b-2 -mb-px whitespace-nowrap ${
+              activeTab === t.key ? 'border-accent text-ink' : 'border-transparent text-inkSoft hover:text-ink'
             }`}
           >
             {t.label}
@@ -123,7 +162,7 @@ export default async function DashboardPage({
             <Link href="/sell" className="text-sm underline text-ink">+ List a car</Link>
           </div>
           {myListings.length > 0 ? (
-            <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
+            <div className="grid gap-4" style={gridStyle}>
               {myListings.map((l) => <CarCard key={l.id} listing={l} ownerActions />)}
             </div>
           ) : (
@@ -136,7 +175,7 @@ export default async function DashboardPage({
         <section>
           <p className="text-sm text-inkSoft mb-3"><b className="text-ink">{savedCount}</b> saved listing(s)</p>
           {savedListings.length > 0 ? (
-            <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
+            <div className="grid gap-4" style={gridStyle}>
               {savedListings.map((l) => <CarCard key={l.id} listing={l} showSaveButton saved />)}
             </div>
           ) : (
@@ -145,54 +184,30 @@ export default async function DashboardPage({
         </section>
       )}
 
-      {activeTab === 'messages' && (
+      {activeTab === 'bidding' && (
         <section>
-          <p className="text-sm text-inkSoft mb-3"><b className="text-ink">{conversationsCount}</b> conversation(s)</p>
-          {conversations.length > 0 ? (
-            <div className="space-y-3">
-              {conversations.map((c: any) => {
-                const lastMessage = c.messages?.[c.messages.length - 1];
-                return (
-                  <Link
-                    key={c.id}
-                    href={`/listing/${c.listing_id}`}
-                    className="block bg-white border border-chrome p-4 hover:border-amber transition"
-                  >
-                    <p className="font-bold text-sm">
-                      {c.listings?.year} {c.listings?.make} {c.listings?.model}
-                    </p>
-                    {lastMessage && (
-                      <p className="text-xs text-inkSoft mt-1 truncate">{lastMessage.body}</p>
-                    )}
-                  </Link>
-                );
-              })}
+          <p className="text-sm text-inkSoft mb-3"><b className="text-ink">{biddingCount}</b> auction(s) in progress</p>
+          {biddingListings.length > 0 ? (
+            <div className="grid gap-4" style={gridStyle}>
+              {biddingListings.map((l) => (
+                <div key={l.id} className="space-y-2">
+                  <CarCard listing={l} />
+                  <p className="text-xs text-inkSoft px-1">
+                    Your highest bid:{' '}
+                    <b className="text-ink font-mono">{myTopBids[l.id]?.toLocaleString()}</b>
+                  </p>
+                </div>
+              ))}
             </div>
           ) : (
-            <p className="text-inkSoft text-sm">No messages yet.</p>
+            <p className="text-inkSoft text-sm">You&apos;re not bidding on any live auctions right now.</p>
           )}
         </section>
       )}
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 pt-2">
-          <Link
-            href={buildPageHref(activeTab, Math.max(1, page - 1))}
-            aria-disabled={page <= 1}
-            className={`text-xs font-bold px-3 py-2 border border-chrome ${page <= 1 ? 'pointer-events-none opacity-40' : 'hover:border-ink'}`}
-          >
-            ← Prev
-          </Link>
-          <span className="text-xs font-mono text-inkSoft px-2">Page {page} of {totalPages}</span>
-          <Link
-            href={buildPageHref(activeTab, Math.min(totalPages, page + 1))}
-            aria-disabled={page >= totalPages}
-            className={`text-xs font-bold px-3 py-2 border border-chrome ${page >= totalPages ? 'pointer-events-none opacity-40' : 'hover:border-ink'}`}
-          >
-            Next →
-          </Link>
-        </div>
-      )}
-    </div>
-  );
-}
+      {activeTab === 'purchases' && (
+        <section>
+          <p className="text-sm text-inkSoft mb-3"><b className="text-ink">{purchasesCount}</b> past purchase(s)</p>
+          {purchases.length > 0 ? (
+            <div className="grid gap-4" style={gridStyle}>
+              {purchases.map((l) =>
