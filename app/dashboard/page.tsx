@@ -210,4 +210,33 @@ export default async function DashboardPage({
           <p className="text-sm text-inkSoft mb-3"><b className="text-ink">{purchasesCount}</b> past purchase(s)</p>
           {purchases.length > 0 ? (
             <div className="grid gap-4" style={gridStyle}>
-              {purchases.map((l) =>
+              {purchases.map((l) => <CarCard key={l.id} listing={l} />)}
+            </div>
+          ) : (
+            <p className="text-inkSoft text-sm">You haven&apos;t won any auctions yet.</p>
+          )}
+        </section>
+      )}
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2 pt-2">
+          <Link
+            href={buildPageHref(activeTab, Math.max(1, page - 1))}
+            aria-disabled={page <= 1}
+            className={`text-xs font-bold px-3 py-2 border border-line ${page <= 1 ? 'pointer-events-none opacity-40' : 'hover:border-ink'}`}
+          >
+            ← Prev
+          </Link>
+          <span className="text-xs font-mono text-inkSoft px-2">Page {page} of {totalPages}</span>
+          <Link
+            href={buildPageHref(activeTab, Math.min(totalPages, page + 1))}
+            aria-disabled={page >= totalPages}
+            className={`text-xs font-bold px-3 py-2 border border-line ${page >= totalPages ? 'pointer-events-none opacity-40' : 'hover:border-ink'}`}
+          >
+            Next →
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}
