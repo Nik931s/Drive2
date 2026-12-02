@@ -227,9 +227,9 @@ export default async function BrowsePage({
 
   return (
     <>
-      <section className="bg-concrete border-b border-chrome px-6 py-14">
-        <div className="w-6xl mx-auto">
-          <p className="font-mono text-xs uppercase tracking-widest text-green font-semibold flex items-center gap-2 before:content-[''] before:w-5 before:h-0.5 before:bg-amber">
+      <section className="bg-canvas border-b border-line px-6 py-14">
+        <div className="max-w-6xl mx-auto">
+          <p className="font-mono text-xs uppercase tracking-widest text-volt font-semibold flex items-center gap-2 before:content-[''] before:w-5 before:h-0.5 before:bg-accent">
             {totalCount} vehicles listed
           </p>
           <h1 className="font-display text-6xl sm:text-7xl leading-none my-2">Find your next drive.</h1>
@@ -238,27 +238,29 @@ export default async function BrowsePage({
           </p>
         </div>
       </section>
-     <div className="max-w-6xl mx-auto px-6 py-8">
-  <div className="mb-5">
-        <Filters
-          bounds={bounds}
-          makes={makes}
-          allModels={allModels}
-          bodyTypes={bodyTypes}
-          fuelTypes={fuelTypes}
-          catStatuses={catStatuses}
-          totalCount={totalCount}
-        />
-  </div>
-       
+      <div className="max-w-6xl mx-auto px-6 py-8">
+        <div className="mb-5">
+          <Filters
+            bounds={bounds}
+            makes={makes}
+            allModels={allModels}
+            bodyTypes={bodyTypes}
+            fuelTypes={fuelTypes}
+            catStatuses={catStatuses}
+            totalCount={totalCount}
+          />
+        </div>
+
         <main>
           <div className="flex gap-2 mb-4 flex-wrap">
             {STATE_TABS.map((t) => (
               <Link
                 key={t.key}
                 href={buildHref(searchParams, { state: t.key, page: '' })}
-                className={`text-xs font-bold px-3 py-1.5 border ${
-                  (searchParams.state || '') === t.key ? 'bg-ink text-concrete border-ink' : 'border-chrome hover:border-ink'
+                className={`text-xs font-bold px-4 py-1.5 border rounded-pill transition ${
+                  (searchParams.state || '') === t.key
+                    ? 'bg-accent text-white border-accent'
+                    : 'border-line text-inkSoft hover:border-inkSoft hover:text-ink'
                 }`}
               >
                 {t.label}
@@ -275,10 +277,10 @@ export default async function BrowsePage({
             <SortSelect />
           </div>
           {locationError && (
-            <p className="text-sm text-red-700 bg-red-50 border border-red-200 p-3 mb-4">{locationError}</p>
+            <p className="text-sm text-danger bg-danger/10 border border-danger/30 rounded-xl p-3 mb-4">{locationError}</p>
           )}
           {error && (
-            <p className="text-sm text-red-700 bg-red-50 border border-red-200 p-3 mb-4">
+            <p className="text-sm text-danger bg-danger/10 border border-danger/30 rounded-xl p-3 mb-4">
               Couldn&apos;t load listings: {error.message}. Have you run supabase/schema.sql yet?
             </p>
           )}
@@ -295,7 +297,7 @@ export default async function BrowsePage({
                   <Link
                     href={buildHref(searchParams, { page: String(Math.max(1, page - 1)) })}
                     aria-disabled={page <= 1}
-                    className={`text-xs font-bold px-3 py-2 border border-chrome ${page <= 1 ? 'pointer-events-none opacity-40' : 'hover:border-ink'}`}
+                    className={`text-xs font-bold px-4 py-2 border border-line rounded-pill ${page <= 1 ? 'pointer-events-none opacity-40' : 'hover:border-inkSoft'}`}
                   >
                     ← Prev
                   </Link>
@@ -303,7 +305,7 @@ export default async function BrowsePage({
                   <Link
                     href={buildHref(searchParams, { page: String(Math.min(totalPages, page + 1)) })}
                     aria-disabled={page >= totalPages}
-                    className={`text-xs font-bold px-3 py-2 border border-chrome ${page >= totalPages ? 'pointer-events-none opacity-40' : 'hover:border-ink'}`}
+                    className={`text-xs font-bold px-4 py-2 border border-line rounded-pill ${page >= totalPages ? 'pointer-events-none opacity-40' : 'hover:border-inkSoft'}`}
                   >
                     Next →
                   </Link>
