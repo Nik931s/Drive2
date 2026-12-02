@@ -1,10 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabaseClient';
 
 type AccountType = 'individual' | 'business';
+
+// Only allow redirects to pages on this site, never to another website.
+function safeNextPath(value: string | null): string | null {
+  if (value && value.startsWith('/') && !value.startsWith('//')) return value;
+  return null;
+}
 
 export default function SignupPage() {
   const supabase = createClient();
@@ -15,6 +21,14 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [next, setNext] = useState<string | null>(null);
+
+  // Read ?next= in the browser (avoids needing a Suspense boundary at build time).
+  useEffect(() => {
+    setNext(safeNextPath(new URLSearchParams(window.location.search).get('next')));
+  }, []);
+
+  const loginHref = next ? `/login?next=${encodeURIComponent(next)}` : '/login';
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -49,6 +63,9 @@ export default function SignupPage() {
             proof of trading so we can approve your business account.
           </p>
         )}
+        <Link href={loginHref} className="btn-primary mt-6">
+          Go to log in
+        </Link>
       </div>
     );
   }
@@ -68,7 +85,7 @@ export default function SignupPage() {
             className={`py-2.5 text-sm font-bold border transition ${
               accountType === t
                 ? 'bg-ink text-concrete border-ink'
-                : 'border-chrome text-ink hover:border-ink'
+                : 'border-line text-ink hover:border-inkSoft'
             }`}
           >
             {t === 'individual' ? 'Individual' : 'Business'}
@@ -87,20 +104,20 @@ export default function SignupPage() {
             {accountType === 'business' ? 'Your full name' : 'Full name'}
           </label>
           <input required value={fullName} onChange={(e) => setFullName(e.target.value)}
-            className="w-full border border-chrome px-3 py-2" />
+            className="input" />
         </div>
         <div>
           <label className="block text-xs font-semibold uppercase text-inkSoft mb-1">Email</label>
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-            className="w-full border border-chrome px-3 py-2" />
+            className="input" />
         </div>
         <div>
           <label className="block text-xs font-semibold uppercase text-inkSoft mb-1">Password</label>
           <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)}
-            className="w-full border border-chrome px-3 py-2" />
+            className="input" />
         </div>
-        {error && <p className="text-sm text-red-700">{error}</p>}
-        <button disabled={loading} className="w-full bg-amber text-ink font-bold py-2.5 disabled:opacity-50">
+        {error && <p className="text-sm text-danger">{error}</p>}
+        <button disabled={loading} className="btn-primary w-full disabled:opacity-50">
           {loading
             ? 'Creating account…'
             : accountType === 'business'
@@ -109,7 +126,7 @@ export default function SignupPage() {
         </button>
       </form>
       <p className="text-sm text-inkSoft mt-4">
-        Already have an account? <Link href="/login" className="underline text-ink">Log in</Link>
+        Already have an account? <Link href={loginHref} className="underline text-ink">Log in</Link>
       </p>
     </div>
   );
