@@ -10,7 +10,7 @@ const mono = IBM_Plex_Mono({ subsets: ['latin'], variable: '--font-mono', weight
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
-      <body className="bg-concrete font-body text-ink antialiased">
+     <body className={`${display.variable} ${body.variable} ${mono.variable} honeycomb min-h-screen font-body text-ink`}>
         <LocationProvider>
           <Header />
           {children}
