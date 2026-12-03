@@ -25,7 +25,7 @@ export default function SaveButton({ listingId, initialSaved }: { listingId: str
     <button
       onClick={toggle}
       disabled={loading}
-      className={`text-xs font-bold px-3 py-2 border ${saved ? 'bg-amber text-ink border-amber' : 'border-white/30 text-concrete'}`}
+      className={`text-xs font-bold px-3 py-2 border ${saved ? 'bg-amber text-ink border-amber' : 'border-white/30 text-white'}`}
     >
       {saved ? '★ Saved' : '♥ Save'}
     </button>
