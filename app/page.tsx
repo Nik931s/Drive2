@@ -6,7 +6,7 @@ export default async function LandingPage() {
   const { data: { user } } = await supabase.auth.getUser();
  
   return (
-    <div className="min-h-[calc(100vh-140px)] flex items-center justify-center bg-concrete px-6">
+    <div className="min-h-[calc(100vh-140px)] flex items-center justify-center px-6">
       <div className="max-w-xl w-full text-center">
         <h1 className="font-display text-7xl sm:text-8xl leading-none mb-3">
           DRIVE<span className="text-amber">·</span>WAY
