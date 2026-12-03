@@ -35,6 +35,17 @@ function toSnapshot(row: any): AuctionSnapshot {
   };
 }
 
+function fmtTime(iso: string) {
+  return new Date(iso).toLocaleString('en-GB', {
+    timeZone: 'Europe/London',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+}
+
 export default function BidPanel({
   listingId,
   initial,
@@ -98,7 +109,13 @@ export default function BidPanel({
 
   const state = getAuctionState(auction, now);
   const isLive = state === 'live';
-  const iAmHighest = bids.length > 0 && bids[0].is_you;
+
+  // Highest bid first (ties broken by most recent).
+  const sortedBids = [...bids].sort(
+    (a, b) => b.amount - a.amount || new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
+  const topBid = sortedBids[0];
+  const iAmHighest = !!topBid?.is_you;
   const iHaveBid = bids.some((b) => b.is_you);
 
   async function placeBid() {
@@ -126,41 +143,55 @@ export default function BidPanel({
   const reserveText = auction.has_reserve ? (auction.reserve_met ? 'Reserve met' : 'Reserve not met') : 'No reserve';
 
   return (
-    <div className="border border-chrome bg-white">
+    <div className="border border-line bg-surface rounded-card shadow-card overflow-hidden text-ink">
       <AuctionStatusBar listing={auction} variant="full" />
 
       <div className="p-4">
+        {/* Current bid + count */}
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-widest text-inkSoft">
               {state === 'sold' ? 'Winning bid' : auction.bid_count > 0 ? 'Current bid' : 'Starting bid'}
             </p>
-            <p className="font-display text-5xl leading-none">{fmtMoney(auction.price)}</p>
+            <p className="font-display text-5xl leading-none text-ink">{fmtMoney(auction.price)}</p>
           </div>
           <div className="text-right font-mono text-xs text-inkSoft">
             <p>
               {auction.bid_count} bid{auction.bid_count === 1 ? '' : 's'}
             </p>
-            <p>{reserveText}</p>
+            <p className={auction.has_reserve && auction.reserve_met ? 'text-success' : ''}>{reserveText}</p>
           </div>
         </div>
 
-        {iAmHighest && isLive && (
-          <p className="mt-3 text-sm font-bold text-green">You&apos;re the highest bidder.</p>
-        )}
-        {iHaveBid && !iAmHighest && isLive && (
-          <p className="mt-3 text-sm font-bold text-red-700">You&apos;ve been outbid.</p>
-        )}
-        {iAmHighest && state === 'sold' && (
-          <p className="mt-3 text-sm font-bold text-green">Congratulations — you won this auction.</p>
+        {/* Highest bidder */}
+        {topBid && (
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-line bg-accent-soft px-3 py-2">
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] uppercase tracking-widest text-inkSoft">
+                {state === 'sold' ? 'Winning bidder' : 'Highest bidder'}
+              </p>
+              <p className="truncate font-bold text-ink">
+                {topBid.bidder_label}
+                {topBid.is_you && <span className="ml-1 text-success">(you)</span>}
+              </p>
+            </div>
+            <p className="font-display text-2xl text-accent">{fmtMoney(topBid.amount)}</p>
+          </div>
         )}
 
+        {iAmHighest && isLive && <p className="mt-3 text-sm font-bold text-success">You&apos;re the highest bidder.</p>}
+        {iHaveBid && !iAmHighest && isLive && <p className="mt-3 text-sm font-bold text-danger">You&apos;ve been outbid.</p>}
+        {iAmHighest && state === 'sold' && (
+          <p className="mt-3 text-sm font-bold text-success">Congratulations — you won this auction.</p>
+        )}
+
+        {/* Bid form */}
         {isLive && (
           <div className="mt-4">
             {!isLoggedIn ? (
               <p className="text-sm text-inkSoft">
-                <Link href="/login" className="underline text-ink font-bold">Log in</Link> or{' '}
-                <Link href="/signup" className="underline text-ink font-bold">sign up</Link> to place a bid.
+                <Link href="/login" className="underline text-ink font-bold hover:text-accent-hover">Log in</Link> or{' '}
+                <Link href="/signup" className="underline text-ink font-bold hover:text-accent-hover">sign up</Link> to place a bid.
               </p>
             ) : isOwner ? (
               <p className="text-sm text-inkSoft">You can&apos;t bid on your own listing.</p>
@@ -170,7 +201,7 @@ export default function BidPanel({
                   Your bid (minimum {fmtMoney(minBid)})
                 </label>
                 <div className="flex gap-2">
-                  <div className="flex-1 flex items-center border border-chrome px-3">
+                  <div className="flex-1 flex items-center rounded-lg border border-line bg-canvas px-3 focus-within:border-accent">
                     <span className="text-inkSoft mr-1">£</span>
                     <input
                       type="number"
@@ -182,7 +213,7 @@ export default function BidPanel({
                         setConfirming(false);
                       }}
                       onWheel={preventScrollChange}
-                      className="w-full py-2 text-sm outline-none"
+                      className="w-full bg-transparent py-2 text-sm text-ink outline-none"
                     />
                   </div>
                   {!confirming ? (
@@ -192,7 +223,7 @@ export default function BidPanel({
                         setNotice(null);
                         setConfirming(true);
                       }}
-                      className="bg-amber text-ink font-bold px-5 py-2"
+                      className="rounded-lg bg-accent px-5 py-2 font-bold text-ink transition-colors hover:bg-accent-hover"
                     >
                       Place bid
                     </button>
@@ -200,7 +231,7 @@ export default function BidPanel({
                     <button
                       onClick={placeBid}
                       disabled={submitting}
-                      className="bg-ink text-concrete font-bold px-5 py-2 disabled:opacity-50"
+                      className="rounded-lg bg-volt px-5 py-2 font-bold text-canvas transition-opacity disabled:opacity-50"
                     >
                       {submitting ? 'Placing…' : `Confirm ${fmtMoney(Number(amount) || 0)}`}
                     </button>
@@ -217,37 +248,44 @@ export default function BidPanel({
           </div>
         )}
 
-        {error && <p className="text-sm text-red-700 mt-3">{error}</p>}
-        {notice && <p className="text-sm text-green mt-3">{notice}</p>}
+        {error && <p className="text-sm text-danger mt-3">{error}</p>}
+        {notice && <p className="text-sm text-success mt-3">{notice}</p>}
 
+        {/* Bid history */}
         <div className="mt-5">
-          <h4 className="font-display text-lg mb-2">Bid history</h4>
-          {bids.length === 0 ? (
+          <div className="mb-2 flex items-baseline justify-between">
+            <h4 className="font-display text-lg text-ink">Bid history</h4>
+            {sortedBids.length > 0 && (
+              <span className="font-mono text-[10px] uppercase tracking-widest text-inkSoft">
+                {sortedBids.length} bid{sortedBids.length === 1 ? '' : 's'}
+              </span>
+            )}
+          </div>
+
+          {sortedBids.length === 0 ? (
             <p className="text-xs text-inkSoft">No bids yet.</p>
           ) : (
-            <ul className="divide-y divide-chrome border border-chrome max-h-64 overflow-y-auto">
-              {bids.map((b, i) => (
+            <ul className="max-h-64 overflow-y-auto rounded-lg border border-line divide-y divide-line">
+              {sortedBids.map((b, i) => (
                 <li
                   key={`${b.created_at}-${b.amount}`}
-                  className={`flex items-center justify-between px-3 py-2 text-xs font-mono ${
-                    i === 0 ? 'bg-concrete font-bold' : ''
+                  className={`grid grid-cols-[1fr_auto] gap-x-3 px-3 py-2 font-mono text-xs ${
+                    i === 0 ? 'bg-surfaceHi' : ''
                   }`}
                 >
-                  <span>
+                  <span className={`truncate ${i === 0 ? 'font-bold text-ink' : 'text-ink'}`}>
                     {b.bidder_label}
-                    {b.is_you && <span className="ml-1 text-green">(you)</span>}
+                    {b.is_you && <span className="ml-1 text-success">(you)</span>}
+                    {i === 0 && (
+                      <span className="ml-2 rounded-pill bg-accent px-2 py-0.5 text-[10px] font-bold uppercase text-ink">
+                        {state === 'sold' ? 'Winner' : 'Highest'}
+                      </span>
+                    )}
                   </span>
-                  <span>{fmtMoney(b.amount)}</span>
-                  <span className="text-inkSoft">
-                    {new Date(b.created_at).toLocaleString('en-GB', {
-                      timeZone: 'Europe/London',
-                      day: 'numeric',
-                      month: 'short',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                      second: '2-digit',
-                    })}
+                  <span className={`text-right ${i === 0 ? 'font-bold text-accent' : 'text-ink'}`}>
+                    {fmtMoney(b.amount)}
                   </span>
+                  <span className="col-span-2 text-[11px] text-inkSoft">{fmtTime(b.created_at)}</span>
                 </li>
               ))}
             </ul>
