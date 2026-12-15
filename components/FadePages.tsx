@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { LandingPage } from '@/lib/landing';
 import { landingSettings as defaults } from '@/lib/landing';
 
@@ -9,9 +9,12 @@ type Settings = typeof defaults;
 export default function FadePages({
   pages,
   settings = defaults,
+  slots,
 }: {
   pages: LandingPage[];
   settings?: Settings;
+  // Custom content for a page, keyed by page id. Replaces that page's default title/body/button.
+  slots?: Record<string, ReactNode>;
 }) {
   const wrap = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
@@ -63,7 +66,7 @@ export default function FadePages({
 
   return (
     <section ref={wrap} className="relative" style={{ height }}>
-      <div className="sticky top-0 h-screen overflow-hidden bg-canvas">
+      <div className="sticky top-0 h-screen overflow-hidden">
         {pages.map((p, i) => {
           const isActive = i === active;
           return (
@@ -86,9 +89,16 @@ export default function FadePages({
                   />
                 </>
               )}
+              {slots?.[p.id] ? (
+                <div className="relative flex h-full items-center justify-center px-12 md:px-6">
+                  {slots[p.id]}
+                </div>
+              ) : (
               <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-center px-6 pl-20 md:pl-28">
-                <h2 className="max-w-3xl font-display text-5xl text-ink md:text-7xl">{p.title}</h2>
-                <p className="mt-5 max-w-xl text-lg text-inkSoft">{p.body}</p>
+                {p.title && (
+                  <h2 className="max-w-3xl font-display text-5xl text-ink md:text-7xl">{p.title}</h2>
+                )}
+                {p.body && <p className="mt-5 max-w-xl text-lg text-inkSoft">{p.body}</p>}
                 {p.cta && (
                   <a
                     href={p.cta.href}
@@ -98,6 +108,7 @@ export default function FadePages({
                   </a>
                 )}
               </div>
+              )}
             </div>
           );
         })}
