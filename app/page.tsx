@@ -1,18 +1,15 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabaseServer';
-import FadePages from '@/components/FadePages';                          // CHANGE 1: new import
-import { landingPages, landingSettings } from '@/lib/landing';       // CHANGE 1: new import
+import FadePages from '@/components/FadePages';
+import { landingPages, landingSettings } from '@/content/landing';
 
 export default async function LandingPage() {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
   return (
-    <>                                                                   {/* CHANGE 2: wrapper so we can return two blocks */}
-      {/* CHANGE 3: fading pages go first */}
-      <FadePages pages={landingPages} settings={landingSettings} />
-
-      {/* Your existing landing content, unchanged, now scrolls in below */}
+    <>
+      {/* Your hero is now the main screen, unchanged */}
       <div className="min-h-[calc(100vh-140px)] flex items-center justify-center px-6">
         <div className="max-w-xl w-full text-center">
           <h1 className="font-display text-7xl sm:text-8xl leading-none mb-3">
@@ -63,6 +60,9 @@ export default async function LandingPage() {
           </div>
         </div>
       </div>
+
+      {/* Fading pages now come after the hero (this is the moved line) */}
+      <FadePages pages={landingPages} settings={landingSettings} />
     </>
   );
 }
