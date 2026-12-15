@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { LandingPage } from '@/content/landing';
-import { landingSettings as defaults } from '@/content/landing';
+import type { LandingPage } from '@/lib/landing';
+import { landingSettings as defaults } from '@/lib/landing';
 
 type Settings = typeof defaults;
 
