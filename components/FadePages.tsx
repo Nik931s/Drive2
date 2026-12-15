@@ -150,7 +150,7 @@ export default function FadePages({
                       }`}
                     />
                     <span
-                      className={`text-sm transition-opacity ${
+                      className={`max-w-[5rem] break-words text-sm leading-tight transition-opacity ${
                         isActive ? 'text-ink' : 'text-inkSoft'
                       } ${
                         settings.alwaysShowRailLabels || isActive
