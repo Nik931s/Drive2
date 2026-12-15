@@ -29,20 +29,20 @@ export const landingPages: LandingPage[] = [
   {
     id: 'page-one',
     label: 'Page one',
-    title: 'Placeholder title one',
+    title: 'User Verification',
     body: 'Placeholder text for the first page. Replace this in content/landing.ts.',
     cta: { label: 'Browse auctions', href: '/auctions' },
   },
   {
     id: 'page-two',
     label: 'Page two',
-    title: 'Placeholder title two',
+    title: 'Auctions and Classified Lsitings',
     body: 'Placeholder text for the second page. Replace this in content/landing.ts.',
   },
   {
     id: 'page-three',
     label: 'Page three',
-    title: 'Placeholder title three',
+    title: 'Pricing',
     body: 'Placeholder text for the third page. Replace this in content/landing.ts.',
     cta: { label: 'Sell your car', href: '/sell' },
   },
