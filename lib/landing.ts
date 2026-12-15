@@ -35,8 +35,8 @@ export const landingPages: LandingPage[] = [
   },
   {
     id: 'page-two',
-    label: 'Auctions and Classified Lsitings',
-    title: 'Auctions and Classified Lsitings',
+    label: 'Auctions and Classified Listings',
+    title: 'Auctions and Classified Listings',
     body: 'Placeholder text for the second page. Replace this in content/landing.ts.',
   },
   {
