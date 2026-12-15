@@ -3,8 +3,8 @@
 export type LandingPage = {
   id: string;        // used for the rail link + URL hash (letters, digits, hyphens)
   label: string;     // short name shown on the left rail
-  title: string;
-  body: string;
+  title?: string;    // optional: leave out when a page's content is supplied from app/page.tsx
+  body?: string;
   image?: string;    // e.g. '/landing/page-1.jpg' (put files in /public/landing). Omit for a plain background.
   cta?: { label: string; href: string };
 };
@@ -21,6 +21,11 @@ export const landingSettings = {
 };
 
 export const landingPages: LandingPage[] = [
+  {
+    id: 'home',
+    label: 'Home',
+    // Content for this page is your hero, which lives in app/page.tsx
+  },
   {
     id: 'page-one',
     label: 'Page one',
