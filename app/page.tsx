@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabaseServer';
 import FadePages from '@/components/FadePages';
-import { landingPages, landingSettings } from '@/content/landing';
+import { landingPages, landingSettings } from '@/lib/landing';
 
 export default async function LandingPage() {
   const supabase = createClient();
